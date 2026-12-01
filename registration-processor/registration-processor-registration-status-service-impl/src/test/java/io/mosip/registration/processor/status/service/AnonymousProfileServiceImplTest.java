@@ -217,7 +217,7 @@ public class AnonymousProfileServiceImplTest {
 	@Test
 	public void buildJsonStringFromPacketInfoTest() throws JSONException, IOException, BaseCheckedException {
 
-		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":\"Female\",\"location\":[\"Ben Mansour\",\"14022\"],\"preferredLanguages\":null,\"channel\":[\"phone\"],\"exceptions\":[],\"verified\":null,\"biometricInfo\":[{\"type\":null,\"subType\":\"Left RingFinger\",\"qualityScore\":80,\"attempts\":\"1\",\"digitalId\":\"9KgAwIBAgIBBT\"}],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"citizenship\":\"some citizenship\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
+		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":\"Female\",\"location\":[\"Ben Mansour\",\"14022\"],\"preferredLanguages\":null,\"channel\":[\"phone\"],\"exceptions\":[],\"verified\":null,\"biometricInfo\":[{\"type\":null,\"subType\":\"Left RingFinger\",\"qualityScore\":80,\"attempts\":\"1\",\"digitalId\":\"9KgAwIBAgIBBT\"}],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
 		Document doc1 = new Document();
 		doc1.setDocumentType("CIN");
 		Document doc2 = new Document();
@@ -279,7 +279,7 @@ public class AnonymousProfileServiceImplTest {
 		metaInfoMap.put("operationsData",
 				"[{\"label\" : \"supervisorId\",\"value\" : \"110024\"},{\"label\" : \"supervisorBiometricFileName\",\"value\" : \"null\"}]");
 
-		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":null,\"location\":[null,\"14022\"],\"preferredLanguages\":[\"English\"],\"channel\":[\"email\",\"phone\"],\"exceptions\":[{\"type\":\"FINGER\",\"subType\":\"Left RingFinger\"}],\"verified\":null,\"biometricInfo\":[],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"citizenship\":\"some citizenship\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
+		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":null,\"location\":[null,\"14022\"],\"preferredLanguages\":[\"English\"],\"channel\":[\"email\",\"phone\"],\"exceptions\":[{\"type\":\"FINGER\",\"subType\":\"Left RingFinger\"}],\"verified\":null,\"biometricInfo\":[],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
 		Document doc1 = new Document();
 		doc1.setDocumentType("CIN");
 		Document doc2 = new Document();
@@ -393,6 +393,33 @@ public class AnonymousProfileServiceImplTest {
 				.thenThrow(new javax.persistence.PersistenceException("db down"));
 
 		anonymousProfileService.saveAnonymousProfilesBatch(profiles(1), 500);
+	}
+
+	@Test
+	public void requiredFieldNamesListOnlyTheFieldsTheProfileReadsTest() throws IOException {
+		// "address" is in the mapping json but the profile does not read it; district and
+		// service type are not mapped in this fixture
+		assertEquals(Arrays.asList("dateOfBirth", "gender", "email", "phone", "zone", "postalCode"), anonymousProfileService.getRequiredFieldNames());
+	}
+
+	@Test
+	public void profileOnlyReadsFieldsFromTheRequiredFieldListTest() throws Exception {
+		final java.util.Set<String> read = new java.util.HashSet<>();
+		Map<String, String> recording = new java.util.HashMap<String, String>() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public String get(Object key) {
+				if (key != null) { read.add((String) key); }
+				return super.get(key);
+			}
+		};
+		anonymousProfileService.buildJsonStringFromPacketInfo(null, recording, new java.util.HashMap<String, String>(),
+				new java.util.HashMap<String, String>(), "PROCESSED", "packetValidatorStage");
+		org.junit.Assert.assertFalse(read.isEmpty());
+		org.junit.Assert.assertTrue("profile reads " + read + " but only asks for "
+				+ anonymousProfileService.getRequiredFieldNames(),
+				anonymousProfileService.getRequiredFieldNames().containsAll(read));
 	}
 
 }
