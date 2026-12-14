@@ -520,7 +520,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 
 	private String getValueBasedOnType(String fieldName, String value, String type, String language) {
 		if (type == null) {
-			regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+			regProcLogger.info(LoggerFileConstant.SESSIONID.toString(),
 					LoggerFileConstant.REGISTRATIONID.toString(), "",
 					"Skipping field with null type. Field name: " + fieldName);
 			return null;
@@ -545,7 +545,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 						return null;
 					return biometricsTypeJSON.getString(VALUE_LABEL);
 				default:
-					regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+					regProcLogger.info(LoggerFileConstant.SESSIONID.toString(),
 							LoggerFileConstant.REGISTRATIONID.toString(), "",
 							PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getCode() + " - "
 									+ PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getMessage()
@@ -553,13 +553,13 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 					return null;
 			}
 		} catch (JSONException e) {
-			regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+			regProcLogger.info(LoggerFileConstant.SESSIONID.toString(),
 					LoggerFileConstant.REGISTRATIONID.toString(), "",
 					"Malformed value for field: " + fieldName + " type: " + type
 							+ " error: " + e.getMessage());
 			return null;
 		} catch (Exception e) {
-			regProcLogger.error(LoggerFileConstant.SESSIONID.toString(),
+			regProcLogger.info(LoggerFileConstant.SESSIONID.toString(),
 					LoggerFileConstant.REGISTRATIONID.toString(), "",
 					"Unexpected error extracting field: " + fieldName + " type: " + type
 							+ " error: " + e.getMessage() + ExceptionUtils.getStackTrace(e));
