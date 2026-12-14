@@ -529,19 +529,19 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		try {
 			switch (type) {
 				case "simpleType":
-					return getLanguageBasedValueForSimpleType(value,language);
+					return getLanguageBasedValueForSimpleType(value, language);
 				case "string":
 					return value;
 				case "number":
 					return value;
 				case "documentType":
 					JSONObject documentTypeJSON = new JSONObject(value);
-					if(documentTypeJSON.isNull(VALUE_LABEL))
+					if (documentTypeJSON.isNull(VALUE_LABEL))
 						return null;
 					return documentTypeJSON.getString(VALUE_LABEL);
 				case "biometricsType":
 					JSONObject biometricsTypeJSON = new JSONObject(value);
-					if(biometricsTypeJSON.isNull(VALUE_LABEL))
+					if (biometricsTypeJSON.isNull(VALUE_LABEL))
 						return null;
 					return biometricsTypeJSON.getString(VALUE_LABEL);
 				default:
