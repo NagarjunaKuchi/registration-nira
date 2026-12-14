@@ -518,33 +518,47 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		anonymousProfileDTO.setExceptions(exceptions);
 	}
 
-	private String getValueBasedOnType(String fieldName, String value, String type, String language)
-			throws JSONException, BaseCheckedException {
+	private String getValueBasedOnType(String fieldName, String value, String type, String language) {
+		if (type == null) {
+			regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+					LoggerFileConstant.REGISTRATIONID.toString(), "",
+					"Skipping field with null type. Field name: " + fieldName);
+			return null;
+		}
 
-        switch (type) {
-            case "simpleType":
-            	return getLanguageBasedValueForSimpleType(value,language);
-            case "string":
-                return value;
-            case "number":
-                return value;
-            case "documentType":
-                JSONObject documentTypeJSON = new JSONObject(value);
-                if(documentTypeJSON.isNull(VALUE_LABEL))
-                    return null;
-                return documentTypeJSON.getString(VALUE_LABEL);
-            case "biometricsType":
-                JSONObject biometricsTypeJSON = new JSONObject(value);
-                if(biometricsTypeJSON.isNull(VALUE_LABEL))
-                    return null;
-                return biometricsTypeJSON.getString(VALUE_LABEL);
-            default:
-                throw new BaseCheckedException(
-                    PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getCode(),
-                    PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getMessage() +
-                    " Field name: " + fieldName + " type: " + type);
-        }
-    }
+		try {
+			switch (type) {
+				case "simpleType":
+					return getLanguageBasedValueForSimpleType(value, language);
+				case "string":
+				case "number":
+					return value;
+				case "documentType":
+				case "biometricsType":
+					JSONObject json = new JSONObject(value);
+					return json.isNull(VALUE_LABEL) ? null : json.getString(VALUE_LABEL);
+				default:
+					regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+							LoggerFileConstant.REGISTRATIONID.toString(), "",
+							PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getCode() + " - "
+									+ PlatformErrorMessages.RPR_PCM_UNKNOWN_SCHEMA_DATA_TYPE.getMessage()
+									+ " Field name: " + fieldName + " type: " + type);
+					return null;
+			}
+		} catch (JSONException e) {
+			regProcLogger.warn(LoggerFileConstant.SESSIONID.toString(),
+					LoggerFileConstant.REGISTRATIONID.toString(), "",
+					"Malformed value for field: " + fieldName + " type: " + type
+							+ " error: " + e.getMessage());
+			return null;
+		} catch (Exception e) {
+			regProcLogger.error(LoggerFileConstant.SESSIONID.toString(),
+					LoggerFileConstant.REGISTRATIONID.toString(), "",
+					"Unexpected error extracting field: " + fieldName + " type: " + type
+							+ " error: " + e.getMessage() + ExceptionUtils.getStackTrace(e));
+			return null;
+		}
+	}
 
 	@Override
 	@Transactional
