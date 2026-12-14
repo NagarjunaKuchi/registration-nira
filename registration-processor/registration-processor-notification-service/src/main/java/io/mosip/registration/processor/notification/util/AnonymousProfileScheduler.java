@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -447,9 +448,13 @@ public class AnonymousProfileScheduler {
 					schemaVersion, schemaMetadataCache.size());
 
 			// Optimization 2: Get fields and metadata in batch
-			Map<String, String> fieldMap = packetManagerService.getFields(registrationId,
+			Map<String, String> fieldMap = new HashMap<>(packetManagerService.getFields(registrationId,
 					fieldsToFetch(metadata), registrationType,
-					ProviderStageName.WORKFLOW_MANAGER);
+					ProviderStageName.WORKFLOW_MANAGER));
+			// the schema version is already known; it is not a schema field so it is not requested above
+			if (idSchemaVersionValue != null) {
+				fieldMap.put(idSchemaVersionValue, schemaVersion);
+			}
 			Map<String, String> metaInfoMap = packetManagerService.getMetaInfo(registrationId, registrationType,
 					ProviderStageName.WORKFLOW_MANAGER);
 			BiometricRecord biometricRecord = null;

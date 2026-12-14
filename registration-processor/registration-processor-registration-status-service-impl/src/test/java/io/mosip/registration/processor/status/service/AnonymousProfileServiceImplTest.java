@@ -422,4 +422,56 @@ public class AnonymousProfileServiceImplTest {
 				anonymousProfileService.getRequiredFieldNames().containsAll(read));
 	}
 
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Test
+	public void schemaVersionIsTakenFromTheFieldMapEvenThoughItHasNoSchemaTypeTest() throws Exception {
+		String json = buildProfileWithExtraFields("0.1", "boolean");
+		org.junit.Assert.assertTrue(json, json.contains("\"idSchemaVersion\":\"0.1\""));
+		org.junit.Assert.assertTrue(json, json.contains("\"maritalStatus\":\"Single\""));
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Test
+	public void fieldWithUnexpectedSchemaTypeDoesNotFailTheWholeProfileTest() throws Exception {
+		String json = buildProfileWithExtraFields("0.1", "boolean");
+		// the education field has a type the profile cannot handle; it is left out, the rest is kept
+		org.junit.Assert.assertTrue(json, json.contains("\"highestLevelOfEducation\":null"));
+		org.junit.Assert.assertTrue(json, json.contains("\"gender\":\"Female\""));
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private String buildProfileWithExtraFields(String schemaVersion, String educationType) throws Exception {
+		Document doc1 = new Document();
+		doc1.setDocumentType("CIN");
+		Document doc2 = new Document();
+		doc2.setDocumentType("RNC");
+
+		org.json.simple.JSONObject mappingJsonObject = new JSONObject();
+		LinkedHashMap identity = new LinkedHashMap();
+		String[][] keys = { { "IDSchemaVersion", "IDSchemaVersion" }, { "phone", "phone" }, { "email", "email" },
+				{ "dob", "dateOfBirth" }, { "gender", "gender" }, { "locationHierarchyForProfiling", "zone,postalCode" },
+				{ "maritalStatus", "maritalStatus" }, { "highestLevelOfEducation", "education" } };
+		for (String[] key : keys) {
+			LinkedHashMap entry = new LinkedHashMap();
+			entry.put("value", key[1]);
+			identity.put(key[0], entry);
+		}
+		mappingJsonObject.put("identity", identity);
+		String mappingJsonString = "{\"identity\":{\"IDSchemaVersion\":{\"value\":\"IDSchemaVersion\"}}}";
+
+		fieldMap.put("IDSchemaVersion", schemaVersion);
+		fieldMap.put("maritalStatus", "Single");
+		fieldTypeMap.put("maritalStatus", "string");
+		fieldMap.put("education", "true");
+		fieldTypeMap.put("education", educationType);
+
+		Mockito.when(anonymousProfileRepository.save(Mockito.any(AnonymousProfileEntity.class))).thenReturn(new AnonymousProfileEntity());
+		Mockito.when(restTemplate.getForObject(anyString(), eq(String.class))).thenReturn(mappingJsonString);
+		Mockito.when(mapper.readValue(anyString(), any(Class.class)))
+				.thenReturn(new FieldValue("registrationType", "NEW")).thenReturn(mappingJsonObject).thenReturn(doc1)
+				.thenReturn(doc2).thenReturn(new FieldValue("centerId", "1003"))
+				.thenReturn(new FieldValue("officerId", "110024"));
+		return anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord, fieldMap, fieldTypeMap,
+				metaInfoMap, "PROCESSED", "packetValidatorStage");
+	}
 }

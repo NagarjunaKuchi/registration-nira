@@ -307,4 +307,19 @@ public class AnonymousProfileSchedulerTest {
 		verify(packetManagerService).getFields(eq("RID1"), eq(all), any(), any());
 	}
 
+	@Test
+	@SuppressWarnings("unchecked")
+	public void theSchemaVersionIsPassedOnInTheFieldMap() throws Exception {
+		ReflectionTestUtils.setField(scheduler, "idSchemaVersionValue", "IDSchemaVersion");
+		when(registrationStatusDao.getAnonymousNotAddedPacketsForUpdate(any(), anyString(), any(), any(), anyInt()))
+				.thenReturn(Arrays.<Object[]>asList(row("wf1", "RID1", T1, "PacketValidatorStage")))
+				.thenReturn(Collections.<Object[]>emptyList());
+
+		scheduler.runJob();
+
+		ArgumentCaptor<Map<String, String>> fields = ArgumentCaptor.forClass(Map.class);
+		verify(anonymousProfileService).buildJsonStringFromPacketInfo(any(), fields.capture(), any(), any(), any(), any());
+		org.junit.Assert.assertEquals("1.0", fields.getValue().get("IDSchemaVersion"));
+	}
+
 }

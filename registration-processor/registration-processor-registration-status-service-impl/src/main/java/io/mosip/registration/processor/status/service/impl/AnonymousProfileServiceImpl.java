@@ -316,14 +316,25 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 				continue;
 			}
 			String type = fieldTypeMap.get(fieldName);
+			if (type == null && MappingJsonConstants.IDSCHEMA_VERSION.equals(entry.getKey())) {
+				// the schema version is a packet attribute, not a schema field, so it has no schema type
+				type = "string";
+			}
 			if (type == null) {
 				regProcLogger.debug(LoggerFileConstant.SESSIONID.toString(),
 						LoggerFileConstant.REGISTRATIONID.toString(), "",
 						"Skipping anonymous profile field with no schema type: " + fieldName);
 				continue;
 			}
-			entry.getValue().accept(anonymousProfileDTO,
-					getValueBasedOnType(fieldName, rawValue, type, language));
+			try {
+				entry.getValue().accept(anonymousProfileDTO,
+						getValueBasedOnType(fieldName, rawValue, type, language));
+			} catch (Exception e) {
+				// one field with an unexpected type or value must not stop the whole profile
+				regProcLogger.error(LoggerFileConstant.SESSIONID.toString(),
+						LoggerFileConstant.REGISTRATIONID.toString(), "",
+						"Skipping anonymous profile field " + fieldName + " of type " + type + ": " + e.getMessage());
+			}
 		}
 
 		// set email and phone
