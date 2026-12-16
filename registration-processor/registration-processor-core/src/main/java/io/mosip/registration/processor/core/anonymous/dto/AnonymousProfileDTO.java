@@ -32,13 +32,8 @@ public class AnonymousProfileDTO {
 	private String serviceType;
 	private String creationDate;
 	private String idSchemaVersion;
-	private String applicantNationality;
-	private String applicantLivingStatus;
 	private String dualNationalityStatus;
-	private String applicantOtherNationality;
 	private String enrolmentCountry;
-	private String citizenshipOrNationality;
-	private String previousNationality;
 	private String facilityType;
 	private String facilityTypeCategory;
 	private String facilityTypeSubCategory;
