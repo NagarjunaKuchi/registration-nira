@@ -223,6 +223,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 
 		AnonymousProfileDTO anonymousProfileDTO = new AnonymousProfileDTO();
 		anonymousProfileDTO.setProcessName(getFieldValueFromMetaInfo(metaInfoMap, JsonConstant.METADATA, JsonConstant.REGISTRATIONTYPE));
+		anonymousProfileDTO.setService(anonymousProfileDTO.getProcessName());
 		anonymousProfileDTO.setCreationDate(metaInfoMap.get(JsonConstant.CREATIONDATE));
 		anonymousProfileDTO.setStatus(statusCode);
 		anonymousProfileDTO.setDate(DateUtils.getUTCCurrentDateTimeString());
@@ -269,13 +270,6 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		if (fieldMap.get(districtValue) != null)
 			anonymousProfileDTO.setDistrict(getLanguageBasedValueForSimpleType(fieldMap.get(districtValue), language));
 
-		//set Service
-		String serviceValue= JsonUtil.getJSONValue(
-				JsonUtil.getJSONObject(regProcessorIdentityJson, MappingJsonConstants.USERSERVICE),
-				MappingJsonConstants.VALUE);
-		if (fieldMap.get(serviceValue) != null && fieldTypeMap.get(serviceValue) != null)
-			anonymousProfileDTO.setService(getValueBasedOnType(serviceValue, fieldMap.get(serviceValue),
-					fieldTypeMap.get(serviceValue), language));
 
 		//set ServiceType
 		String serviceTypeValue= JsonUtil.getJSONValue(
