@@ -94,9 +94,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 			MappingJsonConstants.PREFERRED_LANGUAGE, MappingJsonConstants.GENDER, MappingJsonConstants.DISTRICT,
 			MappingJsonConstants.SERVICE_TYPE, MappingJsonConstants.DISABILITY, MappingJsonConstants.GUARDIAN_TRIBE,
 			MappingJsonConstants.EMAIL, MappingJsonConstants.PHONE, MappingJsonConstants.LOCATION_HIERARCHY_FOR_PROFILING, MappingJsonConstants.IDSCHEMA_VERSION,MappingJsonConstants.USERSERVICE,
-			MappingJsonConstants.APPLICANT_NATIONALITY, MappingJsonConstants.APPLICANT_LIVING_STATUS, MappingJsonConstants.DUAL_NATIONALITY_STATUS,
-			MappingJsonConstants.APPLICANT_OTHER_NATIONALITY, MappingJsonConstants.ENROLMENT_COUNTRY, MappingJsonConstants.CITIZENSHIP_OR_NATIONALITY,
-			MappingJsonConstants.PREVIOUS_NATIONALITY, MappingJsonConstants.FACILITY_TYPE, MappingJsonConstants.FACILITY_TYPE_CATEGORY,
+			MappingJsonConstants.DUAL_NATIONALITY_STATUS,MappingJsonConstants.ENROLMENT_COUNTRY, MappingJsonConstants.FACILITY_TYPE, MappingJsonConstants.FACILITY_TYPE_CATEGORY,
 			MappingJsonConstants.FACILITY_TYPE_SUB_CATEGORY, MappingJsonConstants.PRIMARY_NATIONALITY, MappingJsonConstants.SECONDARY_NATIONALITY,
 			MappingJsonConstants.POLLINGSTATION_RESIDENCE, MappingJsonConstants.POLLINGSTATION_ORIGIN, MappingJsonConstants.HIGHEST_LEVEL_OF_EDUCATION,
 			MappingJsonConstants.DISABILITIES, MappingJsonConstants.RESIDENCE_STATUS, MappingJsonConstants.ENROLMENT_STATUS,
@@ -112,13 +110,8 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 	static {
 		Map<String, BiConsumer<AnonymousProfileDTO, String>> m = new LinkedHashMap<>();
 		m.put(MappingJsonConstants.IDSCHEMA_VERSION, AnonymousProfileDTO::setIdSchemaVersion);
-		m.put(MappingJsonConstants.APPLICANT_NATIONALITY, AnonymousProfileDTO::setApplicantNationality);
-		m.put(MappingJsonConstants.APPLICANT_LIVING_STATUS, AnonymousProfileDTO::setApplicantLivingStatus);
 		m.put(MappingJsonConstants.DUAL_NATIONALITY_STATUS, AnonymousProfileDTO::setDualNationalityStatus);
-		m.put(MappingJsonConstants.APPLICANT_OTHER_NATIONALITY, AnonymousProfileDTO::setApplicantOtherNationality);
 		m.put(MappingJsonConstants.ENROLMENT_COUNTRY, AnonymousProfileDTO::setEnrolmentCountry);
-		m.put(MappingJsonConstants.CITIZENSHIP_OR_NATIONALITY, AnonymousProfileDTO::setCitizenshipOrNationality);
-		m.put(MappingJsonConstants.PREVIOUS_NATIONALITY, AnonymousProfileDTO::setPreviousNationality);
 		m.put(MappingJsonConstants.FACILITY_TYPE, AnonymousProfileDTO::setFacilityType);
 		m.put(MappingJsonConstants.FACILITY_TYPE_CATEGORY, AnonymousProfileDTO::setFacilityTypeCategory);
 		m.put(MappingJsonConstants.FACILITY_TYPE_SUB_CATEGORY, AnonymousProfileDTO::setFacilityTypeSubCategory);
@@ -231,7 +224,6 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		AnonymousProfileDTO anonymousProfileDTO = new AnonymousProfileDTO();
 		anonymousProfileDTO.setProcessName(getFieldValueFromMetaInfo(metaInfoMap, JsonConstant.METADATA, JsonConstant.REGISTRATIONTYPE));
 		anonymousProfileDTO.setCreationDate(metaInfoMap.get(JsonConstant.CREATIONDATE));
-		anonymousProfileDTO.setService(anonymousProfileDTO.getProcessName());
 		anonymousProfileDTO.setStatus(statusCode);
 		anonymousProfileDTO.setDate(DateUtils.getUTCCurrentDateTimeString());
 		anonymousProfileDTO.setStartDateTime(DateUtils.getUTCCurrentDateTimeString());

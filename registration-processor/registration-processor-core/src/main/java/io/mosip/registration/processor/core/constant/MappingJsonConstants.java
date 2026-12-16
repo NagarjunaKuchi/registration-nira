@@ -48,13 +48,8 @@ public class MappingJsonConstants {
 	public static final String GENDER = "gender";
 	public static final String DOB = "dob";
 	public static final String IDSCHEMA_VERSION = "IDSchemaVersion";
-	public static final String APPLICANT_NATIONALITY = "applicantNationality";
-	public static final String APPLICANT_LIVING_STATUS = "applicantLivingStatus";
 	public static final String DUAL_NATIONALITY_STATUS = "dualNationalityStatus";
-	public static final String APPLICANT_OTHER_NATIONALITY = "applicantOtherNationality";
 	public static final String ENROLMENT_COUNTRY = "enrolmentCountry";
-	public static final String CITIZENSHIP_OR_NATIONALITY = "citizenshipOrNationality";
-	public static final String PREVIOUS_NATIONALITY = "previousNationality";
 	public static final String FACILITY_TYPE = "facilityType";
 	public static final String FACILITY_TYPE_CATEGORY = "facilityTypeCategory";
 	public static final String FACILITY_TYPE_SUB_CATEGORY = "facilityTypeSubCategory";
