@@ -266,7 +266,7 @@ public class AnonymousProfileServiceImplTest {
 				.thenReturn(doc2).thenReturn(new FieldValue("centerId", "1003"))
 				.thenReturn(new FieldValue("officerId", "110024"));
 		assertEquals(json, anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord, fieldMap,
-				fieldTypeMap, metaInfoMap, "PROCESSED", "packetValidatorStage"));
+				fieldTypeMap, metaInfoMap, "PROCESSED", "packetValidatorStage",""));
 	}
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Test
@@ -329,7 +329,7 @@ public class AnonymousProfileServiceImplTest {
 				.thenReturn(doc2).thenReturn(new FieldValue("centerId", "1003"))
 				.thenReturn(new FieldValue("supervisorId", "110024"));
 		assertEquals(json, anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord1, fieldMap,
-				fieldTypeMap, metaInfoMap, "PROCESSED", "packetValidatorStage"));
+				fieldTypeMap, metaInfoMap, "PROCESSED", "packetValidatorStage",""));
 	}
 
 	private List<AnonymousProfileEntity> profiles(int count) {
@@ -415,7 +415,7 @@ public class AnonymousProfileServiceImplTest {
 			}
 		};
 		anonymousProfileService.buildJsonStringFromPacketInfo(null, recording, new java.util.HashMap<String, String>(),
-				new java.util.HashMap<String, String>(), "PROCESSED", "packetValidatorStage");
+				new java.util.HashMap<String, String>(), "PROCESSED", "packetValidatorStage","");
 		org.junit.Assert.assertFalse(read.isEmpty());
 		org.junit.Assert.assertTrue("profile reads " + read + " but only asks for "
 				+ anonymousProfileService.getRequiredFieldNames(),

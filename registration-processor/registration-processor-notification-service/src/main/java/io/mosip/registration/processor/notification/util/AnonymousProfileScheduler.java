@@ -458,7 +458,7 @@ public class AnonymousProfileScheduler {
 						MappingJsonConstants.INDIVIDUAL_BIOMETRICS, registrationType, ProviderStageName.WORKFLOW_MANAGER);
 			}
 			String json = anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord, fieldMap, fieldTypeMap,
-					metaInfoMap, packet.statusCode, packet.registrationStageName);
+					metaInfoMap, packet.statusCode, packet.registrationStageName,registrationType);
 			return newAnonymousProfileEntity(packet.registrationStageName, json);
 		} catch (Exception e) {
 			regProcLogger.error("Failed to add anonymous profile: " + e.getMessage(), e);

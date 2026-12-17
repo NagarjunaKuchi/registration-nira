@@ -52,6 +52,9 @@ import io.mosip.registration.processor.status.exception.TablenotAccessibleExcept
 import io.mosip.registration.processor.status.repositary.BaseRegProcRepository;
 import io.mosip.registration.processor.status.service.AnonymousProfileService;
 import io.mosip.registration.processor.status.utilities.RegistrationUtility;
+
+import static org.apache.commons.lang3.ObjectUtils.defaultIfNull;
+
 @Component
 public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 	/** The reg proc logger. */
@@ -216,7 +219,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 
 	@Override
 	public String buildJsonStringFromPacketInfo(BiometricRecord biometricRecord, Map<String, String> fieldMap,
-			Map<String, String> fieldTypeMap, Map<String, String> metaInfoMap, String statusCode, String processStage)
+			Map<String, String> fieldTypeMap, Map<String, String> metaInfoMap, String statusCode, String processStage, String registrationType)
 			throws JSONException, IOException, BaseCheckedException {
 
 		regProcLogger.debug("buildJsonStringFromPacketInfo method called");
@@ -354,6 +357,20 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		if (supervisorId != null) {
 			assisted.add(supervisorId);
 		}
+
+
+		if (MappingJsonConstants.CRVS_NEW.equalsIgnoreCase(registrationType)) {
+			anonymousProfileDTO.setProcessName(
+					defaultIfNull(anonymousProfileDTO.getProcessName(), registrationType));
+			anonymousProfileDTO.setService(
+					defaultIfNull(anonymousProfileDTO.getService(), registrationType));
+			anonymousProfileDTO.setEnrollmentCenterId(
+					defaultIfNull(anonymousProfileDTO.getEnrollmentCenterId(), MappingJsonConstants.CRVS_ENROLLMENT_CENTER));
+			if (assisted.isEmpty()) {
+				assisted.add(MappingJsonConstants.CRVS_ASSISTED_ID);
+			}
+		}
+
 		anonymousProfileDTO.setAssisted(assisted);
 		if(biometricRecord != null) {
 			getExceptionAndBiometricInfo(biometricRecord, anonymousProfileDTO);
