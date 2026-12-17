@@ -25,7 +25,7 @@ public interface AnonymousProfileService {
 	public void saveAnonymousProfile(String regId, String processStage,String profileJson);
 
 	public String buildJsonStringFromPacketInfo(BiometricRecord biometricRecord, Map<String, String> fieldMap,
-			Map<String, String> fieldTypeMap, Map<String, String> metaInfoMap, String statusCode, String processStage)
+			Map<String, String> fieldTypeMap, Map<String, String> metaInfoMap, String statusCode, String processStage, String registrationType)
 			throws JSONException, ApisResourceAccessException, PacketManagerException, IOException, BaseCheckedException;
 	
 	public void saveAnonymousProfiles(List<AnonymousProfileEntity> anonymousProfiles);

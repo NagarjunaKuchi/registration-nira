@@ -70,6 +70,9 @@ public class MappingJsonConstants {
 	public static final String APP_ORI_COUNTRY_UGA = "appOriCountryUGA";
 	public static final String APPLICANT_PLACE_OF_ORIGIN_DISTRICT = "applicantPlaceOfOriginDistrict";
 	public static final String MARITAL_STATUS = "maritalStatus";
+	public static final String CRVS_NEW = "CRVS_NEW";
+	public static final String CRVS_ENROLLMENT_CENTER = "crvs enrollment";
+	public static final String CRVS_ASSISTED_ID = "crvs assisted id";
 	
 	
 /* Citizenship Verification */

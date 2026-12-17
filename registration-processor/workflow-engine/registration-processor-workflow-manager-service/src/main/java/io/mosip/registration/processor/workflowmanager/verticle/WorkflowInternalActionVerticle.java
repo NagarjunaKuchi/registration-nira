@@ -288,7 +288,7 @@ public class WorkflowInternalActionVerticle extends MosipVerticleAPIManager {
 		BiometricRecord biometricRecord = packetManagerService.getBiometrics(registrationId,
 				MappingJsonConstants.INDIVIDUAL_BIOMETRICS, registrationType, ProviderStageName.WORKFLOW_MANAGER);
 		json = anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord, fieldMap, fieldTypeMap,
-				metaInfoMap, registrationStatusDto.getStatusCode(), registrationStatusDto.getRegistrationStageName());
+				metaInfoMap, registrationStatusDto.getStatusCode(), registrationStatusDto.getRegistrationStageName(),registrationType);
 		anonymousProfileService.saveAnonymousProfile(registrationId, registrationStatusDto.getRegistrationStageName(), json);
 		
 		this.send(this.mosipEventBus, new MessageBusAddress(anonymousProfileBusAddress), workflowInternalActionDTO);
