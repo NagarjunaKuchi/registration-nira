@@ -226,11 +226,12 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 
 		AnonymousProfileDTO anonymousProfileDTO = new AnonymousProfileDTO();
 		anonymousProfileDTO.setProcessName(getFieldValueFromMetaInfo(metaInfoMap, JsonConstant.METADATA, JsonConstant.REGISTRATIONTYPE));
+		anonymousProfileDTO.setProcessStage(processStage);
 		anonymousProfileDTO.setService(anonymousProfileDTO.getProcessName());
 		anonymousProfileDTO.setCreationDate(metaInfoMap.get(JsonConstant.CREATIONDATE));
 		anonymousProfileDTO.setStatus(statusCode);
 		anonymousProfileDTO.setDate(DateUtils.getUTCCurrentDateTimeString());
-		anonymousProfileDTO.setStartDateTime(DateUtils.getUTCCurrentDateTimeString());
+		anonymousProfileDTO.setStartDateTime(metaInfoMap.get(JsonConstant.CREATIONDATE));
 		anonymousProfileDTO.setEndDateTime(DateUtils.getUTCCurrentDateTimeString());
 
 		List<String> channels = new ArrayList<String>();
@@ -245,19 +246,9 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 			anonymousProfileDTO.setYearOfBirth(DateUtils.parseDateToLocalDateTime(dob).getYear());
 		}
 
-		// preferred Lang Value
-		String preferredaLangValue = JsonUtil.getJSONValue(
-				JsonUtil.getJSONObject(regProcessorIdentityJson, MappingJsonConstants.PREFERRED_LANGUAGE),
-				MappingJsonConstants.VALUE);
-		anonymousProfileDTO.setPreferredLanguages(fieldMap.get(preferredaLangValue) != null ?
-				Arrays.asList(fieldMap.get(preferredaLangValue)) : null);
 
-		String language = null;
-		if (fieldMap.get(preferredaLangValue) != null && isPreferredLangEnabled) {
-			language = fieldMap.get(preferredaLangValue);
-		} else {
-			language = mandatoryLanguages.get(0);
-		}
+		String language = mandatoryLanguages.get(0);
+
 
 		// set gender
 		String genderValue = JsonUtil.getJSONValue(

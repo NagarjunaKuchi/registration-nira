@@ -15,7 +15,6 @@ public class AnonymousProfileDTO {
 	private int yearOfBirth;
 	private String gender;
 	private List<String> location;
-	private List<String> preferredLanguages;
 	private List<String> channel;
 	private List<ExceptionsDTO> exceptions;
 	private List<String> verified;
