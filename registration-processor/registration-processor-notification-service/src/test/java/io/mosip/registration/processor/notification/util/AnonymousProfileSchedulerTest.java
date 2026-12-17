@@ -91,7 +91,7 @@ public class AnonymousProfileSchedulerTest {
 		when(idSchemaUtil.getDefaultFields(any())).thenReturn(new ArrayList<String>());
 		when(packetManagerService.getFields(anyString(), any(), any(), any())).thenReturn(new HashMap<String, String>());
 		when(packetManagerService.getMetaInfo(anyString(), any(), any())).thenReturn(new HashMap<String, String>());
-		when(anonymousProfileService.buildJsonStringFromPacketInfo(any(), any(), any(), any(), any(), any()))
+		when(anonymousProfileService.buildJsonStringFromPacketInfo(any(), any(), any(), any(), any(), any(),""))
 				.thenReturn("{}");
 	}
 
