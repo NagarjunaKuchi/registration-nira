@@ -2,10 +2,8 @@ package io.mosip.registration.processor.notification.util;
 
 import java.io.IOException;
 import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -81,9 +79,6 @@ public class AnonymousProfileScheduler {
 
 	private static final Timestamp CURSOR_START = Timestamp.valueOf("1970-01-01 00:00:00");
 
-	/** Used when no from/to date is configured, so the range is effectively open. */
-	private static final Timestamp CREATED_FROM_OPEN = Timestamp.valueOf("1970-01-01 00:00:00");
-	private static final Timestamp CREATED_TO_OPEN = Timestamp.valueOf("9999-12-31 00:00:00");
 
 	/** Number of packets locked and processed per transaction. */
 	@Value("${mosip.anonymous.profile.scheduler.fetchsize:1000}")
@@ -102,20 +97,6 @@ public class AnonymousProfileScheduler {
 	@Value("${mosip.anonymous.profile.scheduler.max.run.seconds:150}")
 	private Integer maxRunSeconds;
 
-	/**
-	 * Optional, format yyyy-MM-dd. Only packets created (registration.cr_dtimes) on
-	 * or after this date are processed. Empty means no lower limit.
-	 */
-	@Value("${mosip.anonymous.profile.scheduler.from.date:}")
-	private String fromDate;
-
-	/**
-	 * Optional, format yyyy-MM-dd. Only packets created (registration.cr_dtimes) on
-	 * or before this date are processed; the whole day is included. Empty means no
-	 * upper limit.
-	 */
-	@Value("${mosip.anonymous.profile.scheduler.to.date:}")
-	private String toDate;
 
 	/**
 	 * When true (default) only the packet fields the profile actually reads are
@@ -204,9 +185,6 @@ public class AnonymousProfileScheduler {
 	private static class Cursor {
 		Timestamp updDtimes = CURSOR_START;
 		String workflowInstanceId = "";
-		/** Packets created in [createdFrom, createdToExclusive) are processed. */
-		Timestamp createdFrom = CREATED_FROM_OPEN;
-		Timestamp createdToExclusive = CREATED_TO_OPEN;
 	}
 
 	private static class ChunkResult {
@@ -272,35 +250,30 @@ public class AnonymousProfileScheduler {
 	}
 
 	void runJob() {
-		regProcLogger.info("Batch job for anonymous profile started");
+		regProcLogger.info("Batch job for anonymous profile started for packets with pause_rule_ids = AVAILABLE");
 		schemaUsageCounter.clear();
 		long startedAt = System.nanoTime();
 		long deadline = startedAt + TimeUnit.SECONDS.toNanos(maxRunSeconds);
 		Cursor cursor = new Cursor();
-		Timestamp[] createdRange = resolveCreatedRange();
-		if (createdRange == null) {
-			// misconfigured dates: do not run unfiltered by accident
-			return;
-		}
-		cursor.createdFrom = createdRange[0];
-		cursor.createdToExclusive = createdRange[1];
-		regProcLogger.info("Anonymous profile packets created from {} (inclusive) to {} (exclusive) are processed",
-				cursor.createdFrom, cursor.createdToExclusive);
 		long claimed = 0;
 		long added = 0;
 		int consecutiveFailures = 0;
 
 		while (System.nanoTime() < deadline) {
 			long chunkStartedAt = System.nanoTime();
+			Timestamp previousUpdDtimes = cursor.updDtimes;
+			String previousWorkflowInstanceId = cursor.workflowInstanceId;
 			ChunkResult result;
 			try {
 				result = transactionTemplate.execute(status -> processChunk(cursor));
 			} catch (RuntimeException e) {
-				// the chunk was rolled back; the cursor has already moved past it, so the
-				// next chunk is not blocked by it. It is retried by the next run.
 				consecutiveFailures++;
+				boolean cursorMoved = !previousUpdDtimes.equals(cursor.updDtimes)
+						|| !previousWorkflowInstanceId.equals(cursor.workflowInstanceId);
 				regProcLogger.error("Anonymous profile chunk failed and was rolled back ("
-						+ consecutiveFailures + " in a row): " + e.getMessage(), e);
+						+ consecutiveFailures + " in a row, "
+						+ (cursorMoved ? "skipping it for this run" : "failed before claiming rows") + "): "
+						+ e.getMessage(), e);
 				if (consecutiveFailures >= MAX_CONSECUTIVE_CHUNK_FAILURES) {
 					break;
 				}
@@ -329,7 +302,7 @@ public class AnonymousProfileScheduler {
 	 */
 	private ChunkResult processChunk(Cursor cursor) {
 		List<Object[]> rows = registrationStatusDao.getAnonymousNotAddedPacketsForUpdate(cursor.updDtimes,
-				cursor.workflowInstanceId, cursor.createdFrom, cursor.createdToExclusive, fetchSize);
+				cursor.workflowInstanceId, fetchSize);
 		if (rows == null || rows.isEmpty()) {
 			return new ChunkResult(0, 0);
 		}
@@ -365,33 +338,6 @@ public class AnonymousProfileScheduler {
 		return new ChunkResult(packets.size(), profiles.size());
 	}
 
-	/**
-	 * Turns the configured from/to dates into [from, to + 1 day), so the whole end
-	 * day is included. Returns null, after logging the reason, if a date cannot be
-	 * parsed or from is after to.
-	 */
-	private Timestamp[] resolveCreatedRange() {
-		try {
-			LocalDate from = parseDate(fromDate);
-			LocalDate to = parseDate(toDate);
-			if (from != null && to != null && from.isAfter(to)) {
-				regProcLogger.error("Anonymous profile job not run: from.date {} is after to.date {}", from, to);
-				return null;
-			}
-			Timestamp createdFrom = from == null ? CREATED_FROM_OPEN : Timestamp.valueOf(from.atStartOfDay());
-			Timestamp createdToExclusive = to == null ? CREATED_TO_OPEN
-					: Timestamp.valueOf(to.plusDays(1).atStartOfDay());
-			return new Timestamp[] { createdFrom, createdToExclusive };
-		} catch (DateTimeParseException e) {
-			regProcLogger.error("Anonymous profile job not run: from.date/to.date must be yyyy-MM-dd but were '"
-					+ fromDate + "' / '" + toDate + "'", e);
-			return null;
-		}
-	}
-
-	private static LocalDate parseDate(String value) {
-		return value == null || value.trim().isEmpty() ? null : LocalDate.parse(value.trim());
-	}
 
 	private void markAsAdded(List<String> workflowInstanceIds) {
 		for (int from = 0; from < workflowInstanceIds.size(); from += MAX_IDS_PER_UPDATE) {
@@ -414,7 +360,6 @@ public class AnonymousProfileScheduler {
 		anonymousProfileEntity.setProcessStage(processStage);
 		anonymousProfileEntity.setCreatedBy("SYSTEM");
 		anonymousProfileEntity.setCreateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
-		anonymousProfileEntity.setUpdateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
 		anonymousProfileEntity.setIsDeleted(false);
 		return anonymousProfileEntity;
 	}
@@ -459,7 +404,7 @@ public class AnonymousProfileScheduler {
 						MappingJsonConstants.INDIVIDUAL_BIOMETRICS, registrationType, ProviderStageName.WORKFLOW_MANAGER);
 			}
 			String json = anonymousProfileService.buildJsonStringFromPacketInfo(biometricRecord, fieldMap, fieldTypeMap,
-					metaInfoMap, packet.statusCode, packet.registrationStageName);
+					metaInfoMap, packet.statusCode, packet.registrationStageName,registrationType);
 			return newAnonymousProfileEntity(packet.registrationStageName, json);
 		} catch (Exception e) {
 			regProcLogger.error("Failed to add anonymous profile: " + e.getMessage(), e);

@@ -283,16 +283,10 @@ public class RegistrationStatusDao {
 		return registrationStatusRepositary.getAnonymousNotAddedPackets(fetchSize);
 	}
 
-	/**
-	 * Locks and returns the next chunk of packets without an anonymous profile.
-	 * Call inside a read-write transaction. See
-	 * {@link RegistrationRepositary#getAnonymousNotAddedPacketsForUpdate}.
-	 */
 	public List<Object[]> getAnonymousNotAddedPacketsForUpdate(java.sql.Timestamp afterUpdDtimes,
-			String afterWorkflowInstanceId, java.sql.Timestamp createdFrom, java.sql.Timestamp createdToExclusive,
-			Integer fetchSize) {
+															   String afterWorkflowInstanceId, Integer fetchSize) {
 		return registrationStatusRepositary.getAnonymousNotAddedPacketsForUpdate(afterUpdDtimes,
-				afterWorkflowInstanceId, createdFrom, createdToExclusive, fetchSize);
+				afterWorkflowInstanceId, fetchSize);
 	}
 
 	public int markAnonymousProfileAdded(List<String> workflowInstanceIds, String updatedBy) {

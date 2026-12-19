@@ -15,7 +15,6 @@ public class AnonymousProfileDTO {
 	private int yearOfBirth;
 	private String gender;
 	private List<String> location;
-	private List<String> preferredLanguages;
 	private List<String> channel;
 	private List<ExceptionsDTO> exceptions;
 	private List<String> verified;
@@ -30,5 +29,28 @@ public class AnonymousProfileDTO {
 	private String district;
 	private String service;
 	private String serviceType;
-	
+	private String creationDate;
+	private String idSchemaVersion;
+	private String dualNationalityStatus;
+	private String enrolmentCountry;
+	private String facilityType;
+	private String facilityTypeCategory;
+	private String facilityTypeSubCategory;
+	private String primaryNationality;
+	private String secondaryNationality;
+	private String pollingStationResidence;
+	private String pollingStationOrigin;
+	private String highestLevelOfEducation;
+	private String disabilities;
+	private String residenceStatus;
+	private String enrolmentStatus;
+	private String applicantForeignResidenceCountry;
+	private String appResCountryUGA;
+	private String applicantPlaceOfResidenceDistrict;
+	private String applicantPlaceOfEnrolmentDistrict;
+	private String appBirCountryUGA;
+	private String applicantPlaceOfBirthDistrict;
+	private String appOriCountryUGA;
+	private String applicantPlaceOfOriginDistrict;
+	private String maritalStatus;
 }
